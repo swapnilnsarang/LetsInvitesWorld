@@ -1,0 +1,142 @@
+﻿@{
+    ViewData["Title"] = "Index";
+}
+<style>
+    #previewContent {
+        max-height: 98vh;
+        overflow-y: auto;
+    }
+
+    .template-icons {
+        position: absolute;
+        right: 10px;
+        top: 15px;
+    }
+
+    .edit-icon {
+        padding: 8px;
+        border-radius: 6px;
+        background: #a2d2ed;
+    }
+
+    .delete-icon {
+        padding: 8px;
+        border-radius: 6px;
+        background: #ea81ac;
+    }
+</style>
+<div class="container py-4">
+
+    <!-- FILTERS -->
+    <div class="d-flex gap-2 mb-4">
+        <button class="btn btn-outline-dark filter-btn active" data-category="All">All</button>
+        <button class="btn btn-outline-dark filter-btn" data-category="Wedding">Wedding</button>
+        <button class="btn btn-outline-dark filter-btn" data-category="Birthday">Birthday</button>
+        <button class="btn btn-outline-dark filter-btn" data-category="Corporate">Corporate</button>
+    </div>
+
+    <!-- MASONRY GRID -->
+    <div id="templateGrid" class="row g-4 masonry-grid"></div>
+
+    <!-- INTERSECTION OBSERVER TARGET -->
+    <div id="loadMoreTrigger"></div>
+
+</div>
+
+<!-- FULL SCREEN MODAL -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-dark">
+            <div class="modal-body text-center" style="max-height: 98vh;">
+                <button class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+                <div id="previewContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+                let page = 1;
+                let category = "All";
+                let loading = false;
+
+                function loadTemplates(reset = false) {
+                    if (loading) return;
+                    loading = true;
+
+                    if (reset) {
+                        page = 1;
+                        $("#templateGrid").html(skeletonHtml());
+                    }
+
+                    $.get("/Templates/LoadTemplates", { page, category }, function (html) {
+                        if (reset) $("#templateGrid").html("");
+                        if ($.trim(html) !== "") {
+                            $("#templateGrid").append(html);
+                            page++;
+                        }
+                        loading = false;
+                    });
+                }
+
+                function skeletonHtml() {
+                    let s = "";
+                    for (let i = 0; i < 6; i++) {
+                        s += `
+                        <div class="col-md-4 col-sm-6">
+                            <div class="skeleton-card"></div>
+                        </div>`;
+                    }
+                    return s;
+                }
+
+                // FILTER
+                $(".filter-btn").click(function () {
+                    $(".filter-btn").removeClass("active");
+                    $(this).addClass("active");
+                    category = $(this).data("category");
+                    loadTemplates(true);
+                });
+
+                // INTERSECTION OBSERVER
+                const observer = new IntersectionObserver(entries => {
+                    if (entries[0].isIntersecting) {
+                        loadTemplates();
+                    }
+                });
+
+                observer.observe(document.getElementById("loadMoreTrigger"));
+
+                // PREVIEW MODAL
+                $(document).on("click", ".preview-btn", function () {
+                    const type = $(this).data("type");
+                    const src = $(this).data("src");
+
+                    let html = type === "video"
+                        ? `<video src="${src}" controls autoplay class="w-100 h-100"></video>`
+                        : `<img src="${src}" class="img-fluid">`;
+
+                    $("#previewContent").html(html);
+                    new bootstrap.Modal("#previewModal").show();
+                });
+
+                loadTemplates();
+
+
+
+            function editTemplate(id) {
+                console.log(id);
+            $.get('/Templates/GetTemplateById', { id: id }, function (data) {
+                $('#TemplateId').val(data.id);
+                $('#Title').val(data.title);
+                $('#Category').val(data.category);
+                $('#MediaUrl').val(data.mediaUrl);
+
+                $('#editModal').modal('show');
+            });
+        }
+    </script>
+}
+
+
