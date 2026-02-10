@@ -84,9 +84,15 @@ namespace LetsInvitesWorld.Areas.Identity.Pages.Account
             [Display(Name = "Remember me?")]
             public bool RememberMe { get; set; }
         }
-
         public async Task OnGetAsync(string returnUrl = null)
         {
+            // If user already logged in, redirect to home
+            if (User.Identity.IsAuthenticated)
+            {
+                Response.Redirect("/");
+                return;
+            }
+
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ModelState.AddModelError(string.Empty, ErrorMessage);

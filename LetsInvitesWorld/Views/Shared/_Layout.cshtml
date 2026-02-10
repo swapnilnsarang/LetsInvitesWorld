@@ -23,25 +23,43 @@
     <style>
         :root {
             --primary: #6f42c1;
+            --secondary: #d63384;
             --gradient: linear-gradient(135deg, #6f42c1, #d63384);
+            --bg: #f7f8fc;
+            --card: rgba(255,255,255,.85);
+            --text: #222;
+            --border: rgba(0,0,0,.08);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f0f1a;
+            --card: rgba(30,30,45,.9);
+            --text: #f1f1f1;
+            --border: rgba(255,255,255,.1);
         }
 
         body {
             font-family: 'Poppins', sans-serif;
-            background: #f7f8fc;
-            padding-bottom: 45px; /* space for footer */
+            background: var(--bg);
+            color: var(--text);
+            padding-top: 78px;
         }
 
-        /* Navbar */
+        /* NAVBAR */
         .navbar {
-            backdrop-filter: blur(12px);
-            background: rgba(255,255,255,0.8);
-            transition: all 0.3s ease;
+            backdrop-filter: blur(14px);
+            background: rgba(255,255,255,.75);
+            border-bottom: 1px solid var(--border);
+            transition: all .35s ease;
         }
 
-            .navbar.scrolled {
-                box-shadow: 0 4px 20px rgba(0,0,0,.1);
-            }
+        [data-theme="dark"] .navbar {
+            background: rgba(20,20,35,.85);
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 12px 30px rgba(0,0,0,.15);
+        }
 
         .navbar-brand {
             font-weight: 700;
@@ -50,36 +68,130 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* Hero wrapper */
-        .hero-wrapper {
-            min-height: 90vh;
+        /* NAV LINKS */
+        .nav-link {
+            font-weight: 500;
+            position: relative;
+        }
+
+            .nav-link::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                bottom: -6px;
+                width: 0;
+                height: 2px;
+                background: var(--gradient);
+                transition: .3s;
+            }
+
+            .nav-link:hover::after {
+                width: 100%;
+            }
+
+        /* PLAN BADGE */
+        .plan-badge {
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .plan-free {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .plan-pro {
+            background: #6f42c1;
+            color: #fff;
+        }
+
+        .plan-premium {
+            background: #d63384;
+            color: #fff;
+        }
+
+        /* USER AVATAR */
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: #fff;
             display: flex;
             align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            box-shadow: 0 6px 16px rgba(0,0,0,.25);
         }
 
-        /* Footer */
-        footer { 
-            color: #aaa;
-            padding: 25px 0;
+        .user-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            padding: 6px 14px 6px 6px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: .25s;
         }
-         
 
-        html, body {
-            height: 100%;
+            .user-trigger:hover {
+                transform: translateY(-1px);
+            }
+
+        /* DROPDOWN */
+        .dropdown-menu {
+            border-radius: 16px;
+            border: none;
+            padding: 10px;
+            box-shadow: 0 30px 60px rgba(0,0,0,.25);
+            animation: dropdownFade .25s ease;
         }
 
+        @@keyframes dropdownFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
 
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* DARK MODE TOGGLE */
+        .theme-toggle {
+            cursor: pointer;
+            font-size: 18px;
+            opacity: .8;
+            transition: .25s;
+        }
+
+            .theme-toggle:hover {
+                transform: rotate(15deg);
+            }
+
+        /* FOOTER */
         .fixed-footer {
             position: fixed;
             bottom: 0;
-            left: 0;
             width: 100%;
-            height: 45px;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(8px);
-            border-top: 1px solid rgba(0,0,0,.05);
+            height: 50px;
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
             font-size: 13px;
             z-index: 999;
+        }
+
+        [data-theme="dark"] .fixed-footer {
+            background: rgba(20,20,35,.85);
         }
 
             .fixed-footer a {
@@ -93,13 +205,275 @@
                     text-decoration: underline;
                 }
 
+        /* THEME TOGGLE */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 20px;
+            z-index: 999;
+        }
+
+        /* WRAPPER */
+        .auth-wrapper {
+            min-height: 86vh;
+            /* min-height: 100vh; */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* BLOBS */
+        .blob {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            background: var(--gradient);
+            filter: blur(80px);
+            opacity: .6;
+            animation: float 18s infinite alternate;
+        }
+
+        .blob-1 {
+            top: -100px;
+            left: -100px;
+        }
+
+        .blob-2 {
+            bottom: -150px;
+            right: -150px;
+            animation-delay: 4s;
+        }
+
+        .blob-3 {
+            top: 40%;
+            right: -200px;
+            animation-delay: 8s;
+        }
+
+        @@keyframes float {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-60px);
+            }
+        }
+
+        /* CONTAINER */
+        .auth-container {
+            display: flex;
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            border-radius: 22px;
+            box-shadow: 0 30px 80px rgba(0,0,0,.25);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        /* CARD */
+        .auth-card {
+            padding: 45px;
+            width: 380px;
+        }
+
+        .auth-header h2 {
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-header p {
+            font-size: 14px;
+            opacity: .7;
+        }
+
+        /* INPUTS */
+        .input-group {
+            position: relative;
+            margin-top: 25px;
+        }
+
+            .input-group input {
+                width: 100%;
+                padding: 14px;
+                border-radius: 12px;
+                border: 1px solid #ccc;
+                background: transparent;
+                color: var(--text);
+            }
+
+            .input-group label {
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 13px;
+                color: #888;
+                pointer-events: none;
+                transition: .3s;
+            }
+
+            .input-group input:focus + label,
+            .input-group input:not(:placeholder-shown) + label {
+                top: -8px;
+                font-size: 11px;
+                background: var(--card);
+                padding: 0 6px;
+            }
+
+        /* PASSWORD TOGGLE */
+        .toggle-password {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+
+        /* OPTIONS */
+        .options {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin: 15px 0;
+        }
+
+        /* BUTTON */
+        .btn-gradient {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: var(--gradient);
+            color: white;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn-gradient.loading .btn-text {
+                opacity: 0;
+            }
+
+            .btn-gradient.loading .btn-loader {
+                width: 22px;
+                height: 22px;
+                border: 3px solid rgba(255,255,255,.4);
+                border-top-color: #fff;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%,-50%);
+            }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* FOOTER */
+        .footer-text {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        /* VISUAL */
+        .auth-visual {
+            width: 380px;
+            background: linear-gradient(160deg, rgba(255,255,255,.1), transparent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @@media (max-width: 992px) {
+            .auth-visual {
+                display: none;
+            }
+        }
+
+        .divider {
+            text-align: center;
+        }
+
+        .password-group {
+            position: relative;
+            margin-top: 25px;
+        }
+
+            .password-group input {
+                width: 100%;
+                padding: 14px;
+                padding-right: 50px;
+                border-radius: 12px;
+                border: 1px solid #ccc;
+            }
+
+            .password-group label {
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 13px;
+                color: #888;
+                pointer-events: none;
+                transition: .3s;
+            }
+
+            .password-group input:focus + label,
+            .password-group input:not(:placeholder-shown) + label {
+                top: -8px;
+                font-size: 11px;
+                background: var(--card);
+                padding: 0 6px;
+            }
+
+        .toggle-password {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
     </style>
 
     @RenderSection("Styles", false)
 </head>
 <body>
 
-    <!-- Navbar -->
+    @{
+        var email = User.Identity?.Name ?? "";
+        var initials = string.IsNullOrWhiteSpace(email)
+        ? "U"
+        : new string(email
+        .Split('@')[0]
+        .Where(char.IsLetter)
+        .Take(2)
+        .ToArray())
+        .ToUpper();
+
+        var plan = User.Claims.FirstOrDefault(c => c.Type == "Plan")?.Value ?? "Free";
+        var planClass = plan switch
+        {
+            "Premium" => "plan-premium",
+            "Pro" => "plan-pro",
+            _ => "plan-free"
+        };
+    }
+
+    <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
             <a class="navbar-brand" href="/">DigitalInvites</a>
@@ -109,31 +483,74 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navMenu">
-                <ul class="navbar-nav ms-auto gap-3">
+                <ul class="navbar-nav ms-auto align-items-center gap-4">
+
                     <li><a class="nav-link" href="/">Home</a></li>
                     <li><a class="nav-link" href="/Templates">Templates</a></li>
-                    <li><a class="nav-link" href="/Create">Create</a></li>
                     <li><a class="nav-link" href="/Pricing">Pricing</a></li>
+
                     <li>
-                        <a class="btn btn-sm text-white px-4" style="background:var(--gradient)" href="/Create">
-                            Start Creating
-                        </a>
+                        <span class="theme-toggle" id="themeToggle">🌙</span>
                     </li>
+
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <li class="dropdown">
+                            <a class="text-decoration-none"
+                               data-bs-toggle="dropdown">
+                                <div class="user-trigger">
+                                    <div class="avatar">@initials</div>
+                                    <span class="plan-badge @planClass">@plan</span>
+                                </div>
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li class="dropdown-item-text small opacity-75">
+                                    Signed in
+                                </li>
+                                <li><a class="dropdown-item" href="/Account/Manage">Profile</a></li>
+                                <li><a class="dropdown-item" href="/Billing">Billing</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" asp-area="Identity" asp-page="/Account/Logout">
+                                        <button class="dropdown-item text-danger">
+                                            Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li>
+                            <a class="btn btn-outline-secondary btn-sm"
+                               href="/Identity/Account/Login">
+                                Login
+                            </a>
+                        </li>
+                        <li>
+                            <a class="btn btn-sm text-white px-4"
+                               style="background:var(--gradient)"
+                               href="/Identity/Account/Register">
+                                Get Started
+                            </a>
+                        </li>
+                    }
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Dynamic Page Content -->
-    <main style="padding: 50px 0;">
+    <!-- CONTENT -->
+    <main>
         @RenderBody()
     </main>
 
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer class="fixed-footer">
         <div class="container h-100 d-flex align-items-center justify-content-between">
             <span>© @DateTime.Now.Year DigitalInvites</span>
-
             <div>
                 <a href="/Privacy">Privacy</a>
                 <a href="/Terms">Terms</a>
@@ -142,45 +559,33 @@
         </div>
     </footer>
 
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
-    <!-- Bootstrap -->
+    <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- AOS -->
-    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-
-    <!-- GSAP -->
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-
     <script>
-        // Scroll navbar animation
-        $(window).on("scroll", function () {
-            $(".navbar").toggleClass("scrolled", $(this).scrollTop() > 30);
+        // NAVBAR SCROLL EFFECT
+        window.addEventListener("scroll", () => {
+            document.querySelector(".navbar")
+                .classList.toggle("scrolled", window.scrollY > 20);
         });
 
-        // AOS Init
-        AOS.init({
-            duration: 900,
-            once: true
-        });
+        // DARK MODE PERSISTENCE
+        const toggle = document.getElementById("themeToggle");
+        const root = document.documentElement;
 
-        // GSAP Hero Animation
-        gsap.from(".hero-wrapper *", {
-            opacity: 0,
-            y: 40,
-            stagger: 0.15,
-            duration: 1
-        });
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme) {
+            root.setAttribute("data-theme", savedTheme);
+            toggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+        }
 
-                gsap.from(".fixed-footer", {
-            y: 30,
-            opacity: 0,
-            duration: 0.6,
-            delay: 0.3
+        toggle.addEventListener("click", () => {
+            const isDark = root.getAttribute("data-theme") === "dark";
+            const newTheme = isDark ? "light" : "dark";
+            root.setAttribute("data-theme", newTheme);
+            localStorage.setItem("theme", newTheme);
+            toggle.textContent = newTheme === "dark" ? "☀️" : "🌙";
         });
-
     </script>
 
     @RenderSection("Scripts", false)
