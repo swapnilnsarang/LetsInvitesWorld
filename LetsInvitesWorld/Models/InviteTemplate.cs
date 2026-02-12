@@ -1,8 +1,11 @@
-﻿namespace LetsInvitesWorld.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace LetsInvitesWorld.Models
 {
     public class InviteTemplate
     {
-        public Guid Id { get; set; } = Guid.NewGuid();
+        [Key]
+        public Guid Id { get; set; }
         public string Title { get; set; }
         public string MediaUrl { get; set; }
         public string MediaType { get; set; } // image / video

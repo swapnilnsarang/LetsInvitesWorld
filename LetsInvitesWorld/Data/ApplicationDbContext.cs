@@ -12,6 +12,44 @@ namespace LetsInvitesWorld.Data
         {
         }
 
+        // =========================
+        // DbSets
+        // =========================
         public DbSet<InviteTemplate> InviteTemplates { get; set; }
+        public DbSet<Plan> Plans { get; set; }
+        public DbSet<User_Plan> User_Plans { get; set; }
+        public DbSet<Template> Templates { get; set; }
+        public DbSet<Template_Field> Templates_Fields { get; set; }
+        public DbSet<User_Invite> User_Invites { get; set; }
+        public DbSet<Invite_Field> Invite_Fields { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<Order_Item> Order_Items { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Invite_Field>()
+                .HasOne<User_Invite>()
+                .WithMany()
+                .HasForeignKey(i => i.InviteId)
+                .OnDelete(DeleteBehavior.Restrict); // 🔥 important
+
+            modelBuilder.Entity<Invite_Field>()
+                .HasOne(x => x.Invite)
+                .WithMany(x => x.InviteFields)
+                .HasForeignKey(x => x.InviteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Order_Item>()
+                .HasOne(x => x.User_Invites)
+                .WithMany()
+                .HasForeignKey(x => x.InviteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+
+        }
+
     }
 }
