@@ -1,0 +1,606 @@
+﻿@model LetsInvitesWorld.Models.TemplateDesignViewModel
+
+<link rel="stylesheet"
+      href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .designer-wrapper {
+        display: flex;
+        height: 85vh;
+        gap: 15px;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+        width: 220px;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        animation: slideLeft 0.4s ease;
+        display:none;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+        width: 260px;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        animation: slideRight 0.4s ease;
+    }
+
+    /* CENTER CANVAS */
+    .canvas-container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #designCanvas {
+        width: 800px;
+        height: 600px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+
+    /* BACKGROUND */
+    #backgroundLayer {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    #bgMedia {
+        position: absolute;
+        top: 0;
+        left: 0;
+        max-width: none;
+        user-select: none;
+        cursor: move;
+    }
+
+    /* FIELDS */
+    #fieldsLayer {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+    }
+
+    .designer-field {
+        position: absolute;
+        padding: 6px 8px;
+        border: 1px dashed #bbb;
+        background: rgba(255,255,255,0.85);
+        border-radius: 6px;
+        cursor: move;
+        transition: all 0.2s ease;
+    }
+
+
+    #canvasBackground {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    #bgImage {
+        position: absolute;
+        top: 0;
+        left: 0;
+        max-width: none;
+        user-select: none;
+        cursor: move;
+    }
+
+    .designer-field:hover {
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .selected {
+        border: 2px solid #007bff !important;
+        box-shadow: 0 0 10px rgba(0,123,255,0.4);
+    }
+
+    .panel-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 15px;
+        color: #333;
+    }
+
+    .control-group {
+        margin-bottom: 15px;
+    }
+
+    .btn-custom {
+        width: 100%;
+        margin-bottom: 8px;
+        border-radius: 8px;
+    }
+
+    .ui-resizable-disabled {
+        border: none !important;
+        background: transparent !important;
+    }
+
+    .field-text:focus-visible {
+        outline: none !important;
+    }
+
+    @@keyframes slideLeft {
+        from {
+            transform: translateX(-20px);
+            opacity: 0
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1
+        }
+    }
+
+    @@keyframes slideRight {
+        from {
+            transform: translateX(20px);
+            opacity: 0
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1
+        }
+    }
+</style>
+
+<div class="container-fluid mt-4">
+
+    <div class="designer-wrapper">
+
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="panel-title">Add Fields</div>
+
+            @* <button id="addText" class="btn btn-primary btn-sm btn-custom">Add Text</button> *@
+            <button id="addDate" class="btn btn-info btn-sm btn-custom">Add Date</button>
+            <button id="addImage" class="btn btn-secondary btn-sm btn-custom">Add Image</button>
+        </div>
+
+        <!-- CENTER CANVAS -->
+        <div class="canvas-container">
+
+            <div id="designCanvas">
+
+                <!-- BACKGROUND LAYER -->
+                <div id="backgroundLayer">
+                    @if (Model.MediaType == "Video")
+                    {
+                        <video id="bgMedia"
+                               src="@Model.MediaUrl"
+                               autoplay muted loop></video>
+                    }
+                    else
+                    {
+                        <img id="bgMedia"
+                             src="@Model.MediaUrl" />
+                    }
+                </div>
+
+                <!-- FIELDS LAYER -->
+                <div id="fieldsLayer">
+
+                    @foreach (var field in Model.Fields)
+                    {
+                        <div class="designer-field"
+                             data-id="@field.Id"
+                             style="left:@(field.PosX ?? 50)px;
+                                                    top:@(field.PosY ?? 50)px;
+                                                    width:@(field.Width ?? 150)px;
+                                                    height:@(field.Height ?? 40)px;
+                                                    font-size:@(field.FontSize ?? 16)px;
+                                                    color:@(field.FontColor ?? "#000000");">
+                            <span class="field-text" contenteditable="false">
+                                @field.DisplayLabel
+                            </span>
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+
+            <div class="panel-title">Properties</div>
+
+            <button id="addText" class="btn btn-primary btn-sm btn-custom">Add Text</button>
+
+            <div class="control-group">
+                <label>Font Size</label>
+                <input type="number" id="fontSizeInput"
+                       class="form-control form-control-sm"
+                       min="8" max="72">
+            </div>
+
+            <div class="control-group">
+                <label>Font Color</label>
+                <input type="color" id="colorPicker"
+                       class="form-control form-control-sm">
+            </div>
+
+            <div class="control-group">
+                <button id="deleteBtn"
+                        class="btn btn-danger btn-sm btn-custom">
+                    Delete Selected
+                </button>
+            </div>
+
+            <div class="control-group">
+                <button id="zoomIn"
+                        class="btn btn-outline-secondary btn-sm btn-custom">
+                    Zoom In
+                </button>
+
+                <button id="zoomOut"
+                        class="btn btn-outline-secondary btn-sm btn-custom">
+                    Zoom Out
+                </button>
+            </div>
+            <div class="control-group">
+                <label>Background Mode</label>
+                <select id="bgMode" class="form-control form-control-sm">
+                    <option value="fit">Fit (Show Full)</option>
+                    <option value="cover">Cover (Crop)</option>
+                    <option value="custom">Custom Crop</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Zoom Background</label>
+                <input type="range" id="bgZoom"
+                       min="0.5" max="3"
+                       step="0.1" value="1">
+            </div>
+
+            <div class="control-group">
+                <button id="toggleMode"
+                        class="btn btn-warning btn-sm btn-custom">
+                    Preview Mode
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+<script>
+
+    let selected = null;
+    let editMode = true;
+    let zoomLevel = 1;
+
+    let bgScale = 1;
+    let bgMode = "fit";
+
+    $(document).ready(function () {
+
+        initializeDesigner();
+        initializeBackground();
+
+        // -------------------------
+        // FIELD BUTTONS
+        // -------------------------
+
+        $("#addText").click(() => addField("text"));
+        $("#addDate").click(() => addField("date"));
+        $("#addImage").click(() => addField("image"));
+
+        $("#deleteBtn").click(deleteSelected);
+
+        // -------------------------
+        // STYLE CONTROLS
+        // -------------------------
+            $("#fontSizeInput").change(function () {
+
+        if (!selected) return;
+
+        let size = parseInt($(this).val());
+
+        selected.find(".field-text").css("font-size", size + "px");
+
+        updateStyle(selected.data("id"), size, null);
+    });
+
+        $("#colorPicker").change(function () {
+
+            if (!selected) return;
+
+            let color = $(this).val();
+
+            selected.find(".field-text").css("color", color);
+
+            updateStyle(selected.data("id"), null, color);
+        });
+
+        // -------------------------
+        // CANVAS ZOOM
+        // -------------------------
+
+        $("#zoomIn").click(function () {
+            zoomLevel += 0.1;
+            applyZoom();
+        });
+
+        $("#zoomOut").click(function () {
+            zoomLevel -= 0.1;
+            if (zoomLevel < 0.2) zoomLevel = 0.2;
+            applyZoom();
+        });
+
+        // -------------------------
+        // EDIT / PREVIEW MODE
+        // -------------------------
+
+        $("#toggleMode").click(toggleMode);
+
+        // -------------------------
+        // BACKGROUND CONTROLS
+        // -------------------------
+
+        $("#bgMode").change(function () {
+            bgMode = $(this).val();
+            applyBackgroundMode();
+        });
+
+        $("#bgZoom").on("input", function () {
+            bgScale = $(this).val();
+            updateBackgroundTransform();
+        });
+
+    });
+
+
+    // =====================================================
+    // DESIGNER INITIALIZATION
+    // =====================================================
+
+    function initializeDesigner() {
+
+        $(".designer-field")
+            .draggable({
+                containment: "#designCanvas",
+                grid: [10, 10],
+                stop: savePosition
+            })
+            .resizable({
+                containment: "#designCanvas",
+                grid: 10,
+                stop: savePosition
+            })
+            .click(function (e) {
+
+                e.stopPropagation();
+
+                $(".designer-field").removeClass("selected");
+                selected = $(this);
+                selected.addClass("selected");
+
+                $("#fontSizeInput").val(parseInt(selected.css("font-size")));
+                $("#colorPicker").val(rgbToHex(selected.css("color")));
+            });
+
+        $("#designCanvas").click(function () {
+            $(".designer-field").removeClass("selected");
+            selected = null;
+        });
+    }
+
+
+    // =====================================================
+    // BACKGROUND INITIALIZATION
+    // =====================================================
+
+    function initializeBackground() {
+
+        $("#bgMedia").draggable({
+            containment: "#backgroundLayer"
+        });
+
+        applyBackgroundMode();
+    }
+
+    function applyBackgroundMode() {
+
+        let media = $("#bgMedia");
+
+        media.css({
+            transform: "scale(1)",
+            top: 0,
+            left: 0
+        });
+
+        if (bgMode === "fit") {
+
+            media.css({
+                width: "100%",
+                height: "auto"
+            });
+
+            media.draggable("disable");
+        }
+
+        if (bgMode === "cover") {
+
+            media.css({
+                width: "100%",
+                height: "100%",
+                objectFit: "cover"
+            });
+
+            media.draggable("disable");
+        }
+
+        if (bgMode === "custom") {
+
+            media.css({
+                width: "auto",
+                height: "auto"
+            });
+
+            media.draggable("enable");
+        }
+    }
+
+    function updateBackgroundTransform() {
+        $("#bgMedia").css("transform", "scale(" + bgScale + ")");
+    }
+
+
+    // =====================================================
+    // FIELD OPERATIONS
+    // =====================================================
+
+    function addField(type) {
+
+        $.post("/Templates/AddField", {
+            templateId: '@Model.Id'
+        }, function () {
+            location.reload();
+        });
+    }
+
+    function deleteSelected() {
+
+        if (!selected) return;
+
+        $.post("/Templates/DeleteField", {
+            id: selected.data("id")
+        }, function () {
+            location.reload();
+        });
+    }
+
+    function savePosition() {
+
+        let el = $(this);
+
+        $.post("/Templates/UpdateFieldPosition", {
+            id: el.data("id"),
+            posX: el.position().left,
+            posY: el.position().top,
+            width: el.width(),
+            height: el.height()
+        });
+    }
+
+    function updateStyle(id, size, color) {
+
+        $.post("/Templates/UpdateFieldStyle", {
+            id: id,
+            fontSize: size,
+            fontColor: color
+        });
+    }
+
+
+    // =====================================================
+    // CANVAS ZOOM
+    // =====================================================
+
+    function applyZoom() {
+        $("#designCanvas").css("transform", "scale(" + zoomLevel + ")");
+    }
+
+
+    // =====================================================
+    // MODE TOGGLE
+    // =====================================================
+
+    function toggleMode() {
+
+        editMode = !editMode;
+
+        if (editMode) {
+
+            $(".designer-field")
+                .draggable("enable")
+                .resizable("enable");
+
+            $("#toggleMode").text("Preview Mode");
+
+        } else {
+
+            $(".designer-field")
+                .draggable("disable")
+                .resizable("disable");
+
+            $("#toggleMode").text("Edit Mode");
+        }
+    }
+
+
+    // =====================================================
+    // HELPERS
+    // =====================================================
+
+    function rgbToHex(rgb) {
+
+        let result = rgb.match(/\d+/g);
+        if (!result) return "#000000";
+
+        return "#" +
+            ((1 << 24) +
+                (parseInt(result[0]) << 16) +
+                (parseInt(result[1]) << 8) +
+                parseInt(result[2]))
+                .toString(16)
+                .slice(1);
+    }
+
+        $(".designer-field").dblclick(function (e) {
+
+        e.stopPropagation();
+
+        let container = $(this);
+        let span = container.find(".field-text");
+
+        span.attr("contenteditable", "true").focus();
+
+    });
+
+    $(document).on("blur", ".field-text", function () {
+
+        let span = $(this);
+        let newLabel = span.text().trim();
+        let fieldId = span.closest(".designer-field").data("id");
+
+        span.attr("contenteditable", "false");
+
+        $.post("/Templates/UpdateFieldLabel", {
+            id: fieldId,
+            label: newLabel
+        });
+
+    });
+</script>
+

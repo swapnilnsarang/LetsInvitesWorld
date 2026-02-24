@@ -99,7 +99,6 @@ namespace LetsInvitesWorld.Migrations
             modelBuilder.Entity("LetsInvitesWorld.Models.InviteTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Category")
@@ -295,17 +294,39 @@ namespace LetsInvitesWorld.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FontColor")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FontSize")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Height")
+                        .HasColumnType("decimal(18,10)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsMultiple")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsRequired")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("PosX")
+                        .HasColumnType("decimal(18,10)");
+
+                    b.Property<decimal?>("PosY")
+                        .HasColumnType("decimal(18,10)");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
                     b.Property<Guid>("TemplateId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("Width")
+                        .HasColumnType("decimal(18,10)");
 
                     b.HasKey("Id");
 
@@ -505,6 +526,17 @@ namespace LetsInvitesWorld.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("LetsInvitesWorld.Models.InviteTemplate", b =>
+                {
+                    b.HasOne("LetsInvitesWorld.Models.Template", "Template")
+                        .WithOne("InviteTemplate")
+                        .HasForeignKey("LetsInvitesWorld.Models.InviteTemplate", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Template");
+                });
+
             modelBuilder.Entity("LetsInvitesWorld.Models.Invite_Field", b =>
                 {
                     b.HasOne("LetsInvitesWorld.Models.User_Invite", "Invite")
@@ -564,13 +596,13 @@ namespace LetsInvitesWorld.Migrations
 
             modelBuilder.Entity("LetsInvitesWorld.Models.Template_Field", b =>
                 {
-                    b.HasOne("LetsInvitesWorld.Models.Template", "Templates")
-                        .WithMany()
+                    b.HasOne("LetsInvitesWorld.Models.Template", "Template")
+                        .WithMany("Template_Fields")
                         .HasForeignKey("TemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Templates");
+                    b.Navigation("Template");
                 });
 
             modelBuilder.Entity("LetsInvitesWorld.Models.User_Invite", b =>
@@ -652,6 +684,14 @@ namespace LetsInvitesWorld.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("LetsInvitesWorld.Models.Template", b =>
+                {
+                    b.Navigation("InviteTemplate")
+                        .IsRequired();
+
+                    b.Navigation("Template_Fields");
                 });
 
             modelBuilder.Entity("LetsInvitesWorld.Models.User_Invite", b =>

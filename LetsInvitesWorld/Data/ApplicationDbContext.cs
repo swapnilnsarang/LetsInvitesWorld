@@ -47,8 +47,25 @@ namespace LetsInvitesWorld.Data
                 .HasForeignKey(x => x.InviteId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<Template>()
+                .HasOne(t => t.InviteTemplate)
+                .WithOne(i => i.Template)
+                .HasForeignKey<InviteTemplate>(i => i.Id);
 
+            modelBuilder.Entity<Template_Field>(entity =>
+            {
+                entity.Property(e => e.PosX)
+                      .HasColumnType("decimal(18,10)");
 
+                entity.Property(e => e.PosY)
+                      .HasColumnType("decimal(18,10)");
+
+                entity.Property(e => e.Width)
+                      .HasColumnType("decimal(18,10)");
+
+                entity.Property(e => e.Height)
+                      .HasColumnType("decimal(18,10)");
+            });
         }
 
     }

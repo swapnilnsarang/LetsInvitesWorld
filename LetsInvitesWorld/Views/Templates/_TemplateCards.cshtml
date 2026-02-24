@@ -1,25 +1,30 @@
 ﻿@model List<InviteTemplate>
 
-
 @foreach (var t in Model)
 {
     <div class="col-lg-4 col-md-6 invite-card">
-        <div class="card invite-template shadow-sm">
+        <div class="card invite-template shadow-sm h-100">
+
             <div class="template-icons">
-                <span class="edit-icon" onclick="editTemplate(@t.Id)"><i class="fa-regular fa-pen-to-square"></i></span>
-                <span class="delete-icon"><i class="fa-regular fa-trash-can"></i></span>
+                <span class="edit-icon" onclick="editTemplate('@t.Id')">
+                    <i class="fa-regular fa-pen-to-square"></i>
+                </span>
+                <span class="delete-icon">
+                    <i class="fa-regular fa-trash-can"></i>
+                </span>
             </div>
-            @if (t.MediaType == "video")
+
+            @if (t.MediaType?.ToLower() == "video")
             {
-                <video src="@t.MediaUrl" muted autoplay loop></video>
+                <video class="template-media" src="@t.MediaUrl" muted autoplay loop></video>
             }
             else
             {
-                <img src="@t.MediaUrl" />
+                <img class="template-media" src="@t.MediaUrl" />
             }
 
             <div class="card-body text-center">
-                <h6>@t.Title</h6>
+                <h6 class="fw-bold">@t.Title</h6>
                 <small class="text-muted">@t.Category</small><br />
                 <button class="btn btn-sm btn-primary mt-2 preview-btn"
                         data-type="@t.MediaType"
@@ -27,6 +32,7 @@
                     Preview
                 </button>
             </div>
+
         </div>
     </div>
-} 
+}
