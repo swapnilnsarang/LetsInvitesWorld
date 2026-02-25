@@ -11,11 +11,13 @@ namespace LetsInvitesWorld.Controllers
     public class TemplatesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UrlEncryptor _urlEncryptor;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public TemplatesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public TemplatesController(ApplicationDbContext context, UrlEncryptor urlEncryptor, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _urlEncryptor = urlEncryptor;
             _userManager = userManager;
         }
         public async Task<IActionResult> Index()
@@ -38,19 +40,29 @@ namespace LetsInvitesWorld.Controllers
                 .Take(pageSize)
                 .ToListAsync();
 
+            if (!templates.Any())
+                return Content(""); // return empty
+
             return PartialView("_TemplateCards", templates);
         }
 
         [HttpGet]
         public async Task<IActionResult> GetTemplateById(Guid id)
         {
-            var template = await _context.Templates.Include(t => t.Template_Fields).FirstOrDefaultAsync(t => t.Id == id);
-
+            var template = await _context.Templates
+                .Include(t => t.Template_Fields)
+                .FirstOrDefaultAsync(t => t.Id == id);
 
             if (template == null)
                 return NotFound();
 
-            return Ok(template);
+            var encryptedId = _urlEncryptor.Encrypt(id.ToString());
+
+            return RedirectToAction("Design", "Templates", new { id = encryptedId });
+
+            //return Redirect(
+            //    Url.Action("Design", "Templates", new { id = template.Id }) + "#settings"
+            //);
         }
 
 
@@ -122,12 +134,28 @@ namespace LetsInvitesWorld.Controllers
             //return Ok();
         }
 
-        public async Task<IActionResult> Design(Guid id)
+        public async Task<IActionResult> Design(string id)
         {
+            if (string.IsNullOrEmpty(id))
+                return BadRequest("Invalid template ID");
+
+            string decryptedId;
+            try
+            {
+                decryptedId = _urlEncryptor.Decrypt(id); // decrypt the string
+            }
+            catch
+            {
+                return BadRequest("Invalid or expired template ID");
+            }
+
+            if (!Guid.TryParse(decryptedId, out var templateId))
+                return BadRequest("Invalid template ID format");
+
             var template = await _context.Templates
                 .Include(t => t.InviteTemplate)
                 .Include(t => t.Template_Fields.Where(f => f.IsDeleted == false))
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.Id == templateId);
 
             if (template == null)
                 return NotFound();
@@ -216,23 +244,23 @@ namespace LetsInvitesWorld.Controllers
             });
         }
 
-            [HttpPost]
-            public async Task<IActionResult> UpdateFieldLabel(Guid id, string label)
-            {
-                if (id == Guid.Empty)
-                    return BadRequest();
+        [HttpPost]
+        public async Task<IActionResult> UpdateFieldLabel(Guid id, string label)
+        {
+            if (id == Guid.Empty)
+                return BadRequest();
 
-                var field = await _context.Templates_Fields.FindAsync(id);
+            var field = await _context.Templates_Fields.FindAsync(id);
 
-                if (field == null)
-                    return NotFound();
+            if (field == null)
+                return NotFound();
 
-                field.DisplayLabel = label;
+            field.DisplayLabel = label;
 
-                await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
-                return Ok();
-            }
+            return Ok();
+        }
 
 
         [HttpPost]

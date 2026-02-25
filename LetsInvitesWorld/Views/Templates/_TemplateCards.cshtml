@@ -4,15 +4,17 @@
 {
     <div class="col-lg-4 col-md-6 invite-card">
         <div class="card invite-template shadow-sm h-100">
-
-            <div class="template-icons">
-                <span class="edit-icon" onclick="editTemplate('@t.Id')">
-                    <i class="fa-regular fa-pen-to-square"></i>
-                </span>
-                <span class="delete-icon">
-                    <i class="fa-regular fa-trash-can"></i>
-                </span>
-            </div>
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="template-icons">
+                    <span class="edit-icon" onclick="editTemplate('@t.Id')">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </span>
+                    <span class="delete-icon">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </span>
+                </div>
+            }
 
             @if (t.MediaType?.ToLower() == "video")
             {
@@ -29,7 +31,7 @@
                 <button class="btn btn-sm btn-primary mt-2 preview-btn"
                         data-type="@t.MediaType"
                         data-src="@t.MediaUrl">
-                    Preview
+                    Personalize Card
                 </button>
             </div>
 

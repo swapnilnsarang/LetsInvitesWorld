@@ -10,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 // MVC
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddDataProtection();
+builder.Services.AddSingleton<UrlEncryptor>();
 
 // DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
