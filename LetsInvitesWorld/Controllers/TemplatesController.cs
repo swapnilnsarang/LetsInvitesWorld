@@ -66,7 +66,7 @@ namespace LetsInvitesWorld.Controllers
         }
 
 
-        public IActionResult Create()
+        public IActionResult PersonalizeInvition()
         {
             return View();
         }
