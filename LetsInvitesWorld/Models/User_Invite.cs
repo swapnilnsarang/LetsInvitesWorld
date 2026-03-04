@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace LetsInvitesWorld.Models
 {
@@ -20,6 +18,7 @@ namespace LetsInvitesWorld.Models
         public DateTime UpdatedAt { get; set; }
         public DateTime? ExpireAt { get; set; }
         public string AccessType { get; set; }
+        public string? GeneratedFileUrl { get; set; }
 
         // ONE collection
         public ICollection<Invite_Field> InviteFields { get; set; }

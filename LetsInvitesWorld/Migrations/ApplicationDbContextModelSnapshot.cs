@@ -298,6 +298,10 @@ namespace LetsInvitesWorld.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FontFamily")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("FontSize")
                         .HasColumnType("int");
 
@@ -325,6 +329,14 @@ namespace LetsInvitesWorld.Migrations
                     b.Property<Guid>("TemplateId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("TextAlign")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VerticalAlign")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("Width")
                         .HasColumnType("decimal(18,10)");
 
@@ -350,6 +362,9 @@ namespace LetsInvitesWorld.Migrations
 
                     b.Property<DateTime?>("ExpireAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("GeneratedFileUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .IsRequired()

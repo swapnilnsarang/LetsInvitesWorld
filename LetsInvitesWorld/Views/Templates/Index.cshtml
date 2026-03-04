@@ -433,20 +433,20 @@
          
 
             /* PREVIEW (Bootstrap 5 Correct Way) */
-            $(document).on("click", ".preview-btn", function () {
+            // $(document).on("click", ".preview-btn", function () {
 
-                const type = $(this).data("type");
-                const src = $(this).data("src");
+            //     const type = $(this).data("type");
+            //     const src = $(this).data("src");
 
-                let html = type === "video"
-                    ? `<video src="${src}" controls autoplay class="w-100 rounded"></video>`
-                    : `<img src="${src}" class="img-fluid rounded">`;
+            //     let html = type === "video"
+            //         ? `<video src="${src}" controls autoplay class="w-100 rounded"></video>`
+            //         : `<img src="${src}" class="img-fluid rounded">`;
 
-                $("#previewContent").html(html);
+            //     $("#previewContent").html(html);
 
-                const modal = new bootstrap.Modal(document.getElementById('previewModal'));
-                modal.show();
-            });
+            //     const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+            //     modal.show();
+            // });
 
             /* EDIT (Bootstrap 5 FIXED) */
             function editTemplate(id) {
@@ -471,9 +471,37 @@
                 });
             }
 
+            /* EDIT (Bootstrap 5 FIXED) */
+            function PersonalizeTemplate(id) {
+
+                $.ajax({
+                    url: '/Templates/GetTemplateByIdPersonalize',
+                    type: 'GET',
+                    data: { id: id },
+                    success: function (data) {
+
+                        $('#TemplateId').val(data.id);
+                        $('#Title').val(data.title);
+                        $('#Category').val(data.category);
+                        $('#MediaUrl').val(data.mediaUrl);
+
+                        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+                        modal.show();
+                    },
+                    error: function () {
+                        alert("Unable to load template details.");
+                    }
+                });
+            }
+
 
             function editTemplate(id) {
             const url = '/Templates/GetTemplateById?id=' + id;
+            window.open(url, '_blank'); // opens in NEW TAB
+        }
+
+            function PersonalizeTemplate(id) {
+            const url = '/Templates/GetTemplateByIdPersonalize?id=' + id;
             window.open(url, '_blank'); // opens in NEW TAB
         }
                     let fieldIndex = 0;

@@ -1,5 +1,354 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model LetsInvitesWorld.Models.TemplateDesignViewModel
 @{
+    ViewData["Title"] = "Personalize Invitation";
 }
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    .field-label {
+        font-weight: 600;
+        color: #6f42c1;
+    }
+
+    .form-section {
+        overflow-y: auto;
+        /* border-right: 1px solid #ddd; */
+    }
+
+    /* 🔥 IMPORTANT FIX STARTS HERE */
+
+    .preview-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .preview-canvas {
+        position: relative;
+        width: 800px;
+        /* aspect-ratio: 4 / 3; */ /* SAME as designer 800x600 */
+        background: #fff;
+        overflow: hidden;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+
+        .preview-canvas img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Always show full image */
+            display: block;
+            pointer-events: none;
+            user-select: none;
+        }
+
+    .preview-text {
+        position: absolute;
+        font-weight: 600;
+        pointer-events: none;
+        white-space: normal; /* allow wrapping */
+        word-wrap: break-word; /* break long words */
+    }
+
+    /* 🔥 IMPORTANT FIX ENDS HERE */
+</style>
+
+<div class="container-fluid px-4 py-4">
+    <div class="row g-4">
+
+        <!-- LEFT FORM -->
+        <div class="col form-section">
+            <h3 class="mb-4">@Model.Title</h3>
+
+            <form asp-action="Personalize" method="post" enctype="multipart/form-data" id="personalizeForm">
+                <input type="hidden" asp-for="Id" value="@Model.Id" />
+                <div class="row">
+                    @for (int i = 0; i < Model.Fields.Count; i++)
+                    {
+                        <div class="col-sm-12 col-md-6 col-lg-4 mb-4">
+
+                            <label class="field-label">
+                                @Model.Fields[i].DisplayLabel
+                            </label>
+
+                            @if (Model.Fields[i].FieldType.ToLower() == "text")
+                            {
+                                <input type="text"
+                                       name="Fields[@i].DisplayLabel"
+                                       value="@Model.Fields[i].DisplayLabel"
+                                       class="form-control field-input"
+                                       data-preview-target="preview_text_@i"
+                                       autocomplete="off" />
+                            }
+
+                            <input type="hidden"
+                                   name="Fields[@i].Id"
+                                   value="@Model.Fields[i].Id" />
+
+                            <input type="hidden"
+                                   name="Fields[@i].FieldType"
+                                   value="@Model.Fields[i].FieldType" />
+
+                            <input type="hidden"
+                                   name="Fields[@i].SortOrder"
+                                   value="@Model.Fields[i].SortOrder" />
+
+                        </div>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Update & Preview eCard
+                </button>
+                <button type="button" id="downloadPdf" class="btn btn-success mt-3">
+                    Download PDF
+                </button>
+            </form>
+        </div>
+
+        <!-- RIGHT PREVIEW -->
+        <div class="col ml-0 mr-0 preview-wrapper">
+
+            <div class="preview-canvas">
+
+                <img src="@Model.MediaUrl" />
+
+                @for (int i = 0; i < Model.Fields.Count; i++)
+                {
+                    var field = Model.Fields[i];
+
+                    if (field.FieldType.ToLower() == "text")
+                    {
+                        <div id="@($"preview_text_{i}")"
+                             class="preview-text"
+                             style="
+                                                top:@(field.PosY ?? 0)%;
+                                                left:@(field.PosX ?? 0)%;
+                                                width:@(field.Width ?? 20)%;
+                                                height:@(field.Height ?? 10)%;
+                                                font-size:@(field.FontSize ?? 16)px;
+                                                color:@(field.FontColor ?? "#000");
+                                                        font-family:@(field.FontFamily ?? "Arial"); 
+                                                text-align:@(field.TextAlign ?? "left");
+                                                display:flex;
+                                                justify-content:@(
+                                                field.TextAlign == "center" ? "center" :
+                                                field.TextAlign == "right" ? "flex-end" : "flex-start" );
+                                                align-items:@(field.VerticalAlign ?? "flex-start");">
+                            @field.DisplayLabel
+                        </div>
+                    }
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        // Live update text on preview
+        $('.field-input').on('input', function () {
+            const targetId = $(this).data('preview-target');
+            $('#' + targetId).text($(this).val());
+        });
+
+    //        $('#downloadPdf').click(function () {
+
+    //     const preview = document.querySelector('.preview-canvas');
+    //     const img = preview.querySelector('img');
+
+    //     if (!img.complete) {
+    //         alert("Image still loading...");
+    //         return;
+    //     }
+
+    //     const naturalWidth = img.naturalWidth;
+    //     const naturalHeight = img.naturalHeight;
+
+    //     // Create high-resolution canvas
+    //     const canvas = document.createElement('canvas');
+    //     canvas.width = naturalWidth;
+    //     canvas.height = naturalHeight;
+
+    //     const ctx = canvas.getContext('2d');
+
+    //     // Draw background image at full resolution
+    //     ctx.drawImage(img, 0, 0, naturalWidth, naturalHeight);
+
+    //     // Calculate scale ratio between preview and real image
+    //     const scaleX = naturalWidth / preview.offsetWidth;
+    //     const scaleY = naturalHeight / preview.offsetHeight;
+
+    //     // Draw each text element manually
+    //     preview.querySelectorAll('.preview-text').forEach(function (el) {
+
+    //         const rect = el.getBoundingClientRect();
+    //         const parentRect = preview.getBoundingClientRect();
+
+    //         const x = (rect.left - parentRect.left) * scaleX;
+    //         const y = (rect.top - parentRect.top) * scaleY;
+
+    //         const fontSize = parseFloat(window.getComputedStyle(el).fontSize) * scaleY;
+    //         const fontFamily = window.getComputedStyle(el).fontFamily;
+    //         const color = window.getComputedStyle(el).color;
+
+    //         ctx.fillStyle = color;
+    //         ctx.font = `${fontSize}px ${fontFamily}`;
+    //         ctx.textBaseline = "top";
+
+    //         ctx.fillText(el.innerText, x, y);
+    //     });
+
+    //     const imgData = canvas.toDataURL("image/png");
+
+    //     const { jsPDF } = window.jspdf;
+
+    //     const orientation = naturalWidth > naturalHeight ? 'landscape' : 'portrait';
+
+    //     const pdf = new jsPDF({
+    //         orientation: orientation,
+    //         unit: 'px',
+    //         format: [naturalWidth, naturalHeight]
+    //     });
+
+    //     pdf.addImage(imgData, 'PNG', 0, 0, naturalWidth, naturalHeight);
+    //     pdf.save("Invitation.pdf");
+
+    // });
+    /*
+        $('#downloadPdf').click(function () {
+
+        const preview = document.querySelector('.preview-canvas');
+        const img = preview.querySelector('img');
+
+        if (!img.complete) {
+            alert("Image still loading...");
+            return;
+        }
+
+        const naturalWidth = img.naturalWidth;
+        const naturalHeight = img.naturalHeight;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = naturalWidth;
+        canvas.height = naturalHeight;
+
+        const ctx = canvas.getContext('2d');
+
+        ctx.drawImage(img, 0, 0, naturalWidth, naturalHeight);
+
+        const scaleX = naturalWidth / preview.offsetWidth;
+        const scaleY = naturalHeight / preview.offsetHeight;
+
+        preview.querySelectorAll('.preview-text').forEach(function (el) {
+
+            const rect = el.getBoundingClientRect();
+            const parentRect = preview.getBoundingClientRect();
+
+            const x = (rect.left - parentRect.left) * scaleX;
+            const y = (rect.top - parentRect.top) * scaleY;
+
+            const fontSize = parseFloat(window.getComputedStyle(el).fontSize) * scaleY;
+            const fontFamily = window.getComputedStyle(el).fontFamily;
+            const color = window.getComputedStyle(el).color;
+
+            ctx.fillStyle = color;
+            ctx.font = `${fontSize}px ${fontFamily}`;
+            ctx.textBaseline = "top";
+
+            ctx.fillText(el.innerText, x, y);
+        });
+
+        const imgData = canvas.toDataURL("image/png");
+
+        // 🔥 SEND TO SERVER
+        $.ajax({
+            type: "POST",
+            url: "/Templates/GeneratePdfFromCanvas",
+            data: {
+                base64Image: imgData
+            },
+            success: function () {
+                alert("PDF saved successfully");
+            }
+        });
+
+    });
+    */
+        $('#downloadPdf').click(function () {
+
+        const preview = document.querySelector('.preview-canvas');
+        const img = preview.querySelector('img');
+
+        if (!img.complete) {
+            alert("Image still loading...");
+            return;
+        }
+
+        const naturalWidth = img.naturalWidth;
+        const naturalHeight = img.naturalHeight;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = naturalWidth;
+        canvas.height = naturalHeight;
+
+        const ctx = canvas.getContext('2d');
+
+        // Draw background image
+        ctx.drawImage(img, 0, 0, naturalWidth, naturalHeight);
+
+        const scaleX = naturalWidth / preview.offsetWidth;
+        const scaleY = naturalHeight / preview.offsetHeight;
+
+        // Draw text overlays
+        preview.querySelectorAll('.preview-text').forEach(function (el) {
+
+            const rect = el.getBoundingClientRect();
+            const parentRect = preview.getBoundingClientRect();
+
+            const x = (rect.left - parentRect.left) * scaleX;
+            const y = (rect.top - parentRect.top) * scaleY;
+
+            const style = window.getComputedStyle(el);
+
+            const fontSize = parseFloat(style.fontSize) * scaleY;
+            const fontFamily = style.fontFamily;
+            const color = style.color;
+            const fontWeight = style.fontWeight;
+
+            ctx.fillStyle = color;
+            ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+            ctx.textBaseline = "top";
+
+            ctx.fillText(el.innerText, x, y);
+        });
+
+        const imgData = canvas.toDataURL("image/png");
+
+        // Send to server
+        $.ajax({
+            type: "POST",
+            url: "/Templates/GeneratePdfFromCanvas",
+            data: JSON.stringify({ base64Image: imgData }),
+            contentType: "application/json",
+            success: function () {
+                alert("PDF saved successfully");
+            },
+            error: function () {
+                alert("Error generating PDF");
+            }
+        });
+
+    });
+
+    });
+</script>

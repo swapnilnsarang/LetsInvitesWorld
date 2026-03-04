@@ -26,7 +26,7 @@ namespace LetsInvitesWorld.Models
         public string MediaType { get; set; }
         public string Category { get; set; }
 
-        public ICollection<Template_Field> Fields { get; set; }
+        public List<Template_Field> Fields { get; set; } = new List<Template_Field>();
     }
 
 }

@@ -1,7 +1,5 @@
-﻿using Microsoft.VisualBasic.FileIO;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Numerics;
 
 namespace LetsInvitesWorld.Models
 {
@@ -25,6 +23,9 @@ namespace LetsInvitesWorld.Models
         public decimal? Height { get; set; }
         public string FontColor { get; set; }
         public int? FontSize { get; set; }
+        public string FontFamily { get; set; }
+        public string TextAlign { get; set; } = "left";
+        public string VerticalAlign { get; set; } = "flex-start";
         public bool IsDeleted { get; set; }
     }
 }
