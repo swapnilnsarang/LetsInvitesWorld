@@ -1,0 +1,69 @@
+﻿:root {
+    --primary: #6f42c1;
+    --secondary: #d63384;
+    --gradient: linear-gradient(135deg, #6f42c1, #d63384);
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f8f9fc;
+}
+
+/* Hero Section */
+
+.privacy-hero {
+    background: var(--gradient);
+    color: white;
+    text-align: center;
+    padding: 80px 20px;
+}
+
+    .privacy-hero h1 {
+        font-size: 42px;
+        font-weight: 700;
+    }
+
+    .privacy-hero p {
+        font-size: 18px;
+        opacity: 0.9;
+    }
+
+/* Container */
+
+.privacy-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 60px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 30px;
+}
+
+/* Card */
+
+.privacy-card {
+    background: white;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    transition: 0.3s;
+}
+
+    .privacy-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .privacy-card h2 {
+        color: var(--primary);
+        margin-bottom: 15px;
+    }
+
+    .privacy-card p,
+    .privacy-card li {
+        color: #555;
+        line-height: 1.6;
+    }
+
+    .privacy-card ul {
+        padding-left: 20px;
+    }

@@ -1,0 +1,232 @@
+﻿@{
+    ViewData["Title"] = "Support";
+}
+
+<style>
+
+    :root {
+        --primary: #6f42c1;
+        --secondary: #d63384;
+        --gradient: linear-gradient(135deg, #6f42c1, #d63384);
+    }
+
+    body {
+        background: #f8f9fc;
+    }
+
+    /* HERO */
+
+    .support-hero {
+        background: var(--gradient);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+    }
+
+        .support-hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+        }
+
+        .support-hero p {
+            opacity: .9;
+        }
+
+    /* CARDS */
+
+    .support-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        transition: 0.3s;
+    }
+
+        .support-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .support-icon {
+        font-size: 30px;
+        color: var(--primary);
+    }
+
+    /* FORM */
+
+    .support-form {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    .btn-gradient {
+        background: var(--gradient);
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 30px;
+    }
+
+        .btn-gradient:hover {
+            opacity: .9;
+        }
+
+    /* FAQ */
+
+    .faq-section {
+        margin-top: 60px;
+    }
+
+    .accordion-button {
+        font-weight: 600;
+    }
+
+</style>
+
+
+<!-- HERO -->
+
+<section class="support-hero">
+    <div class="container">
+        <h1>Support Center</h1>
+        <p>Need help with your digital invitations? We're here to help.</p>
+    </div>
+</section>
+
+
+<div class="container mt-5">
+
+
+    <!-- SUPPORT OPTIONS -->
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="support-card text-center">
+                <div class="support-icon mb-3">💌</div>
+                <h5>Invitation Help</h5>
+                <p>Learn how to create, customize and send your digital invitations easily.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="support-card text-center">
+                <div class="support-icon mb-3">📧</div>
+                <h5>Email Issues</h5>
+                <p>Having trouble sending invitations? Get quick support for delivery issues.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="support-card text-center">
+                <div class="support-icon mb-3">💳</div>
+                <h5>Billing Support</h5>
+                <p>Questions about payments, plans or refunds? Contact our billing team.</p>
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <!-- CONTACT FORM -->
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <h3 class="mb-4">Contact Support</h3>
+
+            <div class="support-form">
+
+                @if (ViewBag.Message != null)
+                {
+                    <div class="alert alert-success">
+                        @ViewBag.Message
+                    </div>
+                }
+
+                <form asp-action="Contact" method="post">
+
+                    <div class="mb-3">
+                        <label>Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Message</label>
+<textarea name="message" class="form-control" rows="4" required></textarea>
+                    </div>
+
+                    <button class="btn btn-gradient">
+                        Submit Request
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- FAQ -->
+
+        <div class="col-md-6 faq-section">
+
+            <h3 class="mb-4">Frequently Asked Questions</h3>
+
+            <div class="accordion" id="faq">
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            How do I create a digital invitation?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse show">
+                        <div class="accordion-body">
+                            Simply choose a template, customize the details, and send the invite to your guests via link or email.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            Can I edit my invitation after sending?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse">
+                        <div class="accordion-body">
+                            Yes, you can edit your invitation anytime and the updated version will be visible to guests.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            How do guests RSVP?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse">
+                        <div class="accordion-body">
+                            Guests can RSVP directly through the invitation link with a simple confirmation button.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

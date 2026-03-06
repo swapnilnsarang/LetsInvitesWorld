@@ -1,0 +1,310 @@
+﻿@{
+    ViewData["Title"] = "Pricing";
+
+    var plan = User.Claims.FirstOrDefault(c => c.Type == "Plan")?.Value ?? "Free";
+
+    var planClass = plan switch
+    {
+        "Premium" => "plan-premium",
+        "Pro" => "plan-pro",
+        _ => "plan-free"
+    };
+}
+
+<style>
+
+    :root {
+
+        --primary: #6f42c1;
+        --secondary: #d63384;
+        --gradient: linear-gradient(135deg,#6f42c1,#d63384);
+
+        /* LIGHT MODE COLORS */
+        --bg: #f8f9fc;
+        --text: #1a1a1a;
+        --card-bg: rgba(255,255,255,0.7);
+        --card-border: rgba(0,0,0,0.08);
+        --feature-text: #555;
+        --muted: #666;
+
+    }
+
+    /* DARK MODE */
+
+    [data-theme="dark"] {
+
+        --bg: #0f0f14;
+        --text: #ffffff;
+        --card-bg: rgba(255,255,255,0.05);
+        --card-border: rgba(255,255,255,0.08);
+        --feature-text: #d4d4d4;
+        --muted: #bbb;
+
+    }
+
+    /* PAGE */
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Segoe UI', sans-serif;
+        transition: background .3s, color .3s;
+    }
+
+    /* HERO */
+
+    .pricing-hero {
+        text-align: center;
+        padding: 10px 20px 10px;
+    }
+
+    .pricing-hero h1 {
+        font-size: 48px;
+        font-weight: 700;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+
+    .pricing-hero p {
+        color: var(--muted);
+        margin-top: 10px;
+        font-size: 18px;
+    }
+
+    /* GRID */
+
+    .pricing-grid {
+        margin-top: 15px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+        gap: 30px;
+    }
+
+    /* CARD */
+
+    .pricing-card {
+        position: relative;
+        padding: 40px;
+        border-radius: 20px;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--card-border);
+        transition: .35s;
+        overflow: hidden;
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-10px);
+        border: 1px solid rgba(111,66,193,.5);
+    }
+
+    /* GRADIENT BORDER */
+
+    .pricing-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 1px;
+        border-radius: 20px;
+        background: var(--gradient);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: .2;
+    }
+
+    /* TITLE */
+
+    .plan-title {
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .price {
+        font-size: 52px;
+        font-weight: 700;
+        margin: 20px 0;
+    }
+
+    .price span {
+        font-size: 16px;
+        color: var(--muted);
+    }
+
+    /* FEATURES */
+
+    .features {
+        margin-top: 25px;
+    }
+
+    .features li {
+        list-style: none;
+        margin-bottom: 12px;
+        color: var(--feature-text);
+    }
+
+    .features li::before {
+        content: "✔";
+        color: #d63384;
+        margin-right: 10px;
+    }
+
+    /* BUTTON */
+
+    .btn-plan {
+        margin-top: 30px;
+        width: 100%;
+        padding: 12px;
+        border-radius: 40px;
+        border: none;
+        font-weight: 600;
+        background: var(--gradient);
+        color: white;
+        transition: .3s;
+    }
+
+    .btn-plan:hover {
+        opacity: .9;
+        transform: scale(1.04);
+    }
+
+    /* POPULAR */
+
+    .popular {
+        transform: scale(1.05);
+        border: 1px solid rgba(214,51,132,.6);
+    }
+
+    .popular-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--gradient);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        color: white;
+    }
+
+    /* CURRENT PLAN */
+
+    .current {
+        box-shadow: 0 0 30px rgba(111,66,193,.4);
+    }
+
+    .current .btn-plan {
+        background: #28a745;
+    }
+
+    /* FOOTER NOTE */
+
+    .pricing-note {
+        text-align: center;
+        margin-top: 30px;
+        color: var(--muted);
+    }
+
+</style>
+
+
+<div class="container">
+
+    <div class="pricing-hero">
+        <h1>Simple Pricing</h1>
+        <p>Create beautiful digital invitations for every event</p>
+    </div>
+
+    <div class="pricing-grid">
+
+        <!-- FREE -->
+
+        <div class="pricing-card @(plan == "Free" ? "current" : "")">
+
+            <div class="plan-title">Free</div>
+
+            <div class="price">₹0 <span>/ forever</span></div>
+
+            <ul class="features">
+                <li>1 Invitation</li>
+                <li>Basic Templates</li>
+                <li>RSVP Tracking</li>
+                <li>Shareable Invite Link</li>
+            </ul>
+
+            @if (plan == "Free")
+            {
+                <button class="btn-plan">Current Plan</button>
+            }
+            else
+            {
+                <button class="btn-plan">Get Started</button>
+            }
+
+        </div>
+
+
+        <!-- PREMIUM -->
+
+        <div class="pricing-card popular @(plan == "Premium" ? "current" : "")">
+
+            <div class="popular-badge">Most Popular</div>
+
+            <div class="plan-title">Premium</div>
+
+            <div class="price">₹499 <span>/ event</span></div>
+
+            <ul class="features">
+                <li>Unlimited Invitations</li>
+                <li>Premium Templates</li>
+                <li>Music in Invite</li>
+                <li>Photo Gallery</li>
+                <li>RSVP Dashboard</li>
+            </ul>
+
+            @if (plan == "Premium")
+            {
+                <button class="btn-plan">Current Plan</button>
+            }
+            else
+            {
+                <button class="btn-plan">Upgrade</button>
+            }
+
+        </div>
+
+
+        <!-- PRO -->
+
+        <div class="pricing-card @(plan == "Pro" ? "current" : "")">
+
+            <div class="plan-title">Pro</div>
+
+            <div class="price">₹999 <span>/ event</span></div>
+
+            <ul class="features">
+                <li>Everything in Premium</li>
+                <li>Video Invitations</li>
+                <li>Custom Domain</li>
+                <li>Guest Analytics</li>
+                <li>Priority Support</li>
+            </ul>
+
+            @if (plan == "Pro")
+            {
+                <button class="btn-plan">Current Plan</button>
+            }
+            else
+            {
+                <button class="btn-plan">Upgrade</button>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="pricing-note">
+        All plans include secure hosting and instant invite sharing.
+    </div>
+
+</div>
